@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Nhà Thuốc - Quản lý đơn hàng</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Loading -->
+    <div id="loading" class="screen">
+      <div class="loading-content">
+        <div class="store-icon">🏪</div>
+        <h1>Nhà Thuốc</h1>
+        <p>Đang tải...</p>
+      </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen hidden">
+      <div class="auth-container">
+        <div class="logo">
+          <span class="store-icon">🏪</span>
+          <h1>Nhà Thuốc</h1>
+          <p>Quản lý đơn hàng giao thuốc</p>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="tel" id="login-phone" placeholder="0901234567" required>
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="login-password" placeholder="Nhập mật khẩu" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Đăng nhập</button>
+        </form>
+
+        <div class="auth-switch">
+          <p>Chưa đăng ký nhà thuốc? <a href="#" id="show-register">Đăng ký ngay</a></p>
+        </div>
+
+        <div class="demo-info">
+          <p><strong>Tài khoản demo:</strong></p>
+          <p>SĐT: 0901111111 | MK: 123456</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="register-screen" class="screen hidden">
+      <div class="auth-container">
+        <div class="logo">
+          <span class="store-icon">🏪</span>
+          <h1>Đăng ký Nhà Thuốc</h1>
+        </div>
+
+        <form id="register-form">
+          <div class="form-group">
+            <label>Tên nhà thuốc</label>
+            <input type="text" id="register-name" placeholder="Nhà thuốc ABC" required>
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="tel" id="register-phone" placeholder="0901234567" required>
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="register-password" placeholder="Tối thiểu 6 ký tự" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label>Địa chỉ nhà thuốc</label>
+            <input type="text" id="register-address" placeholder="123 Đường ABC, Quận XYZ" required>
+          </div>
+          <div class="form-group">
+            <label>Vị trí (tọa độ)</label>
+            <div class="coords-input">
+              <input type="number" id="register-lat" placeholder="Vĩ độ" step="any" required>
+              <input type="number" id="register-lng" placeholder="Kinh độ" step="any" required>
+            </div>
+            <button type="button" id="get-coords-btn" class="btn btn-secondary btn-small">📍 Lấy vị trí hiện tại</button>
+          </div>
+          <button type="submit" class="btn btn-primary">Đăng ký</button>
+        </form>
+
+        <div class="auth-switch">
+          <p>Đã có tài khoản? <a href="#" id="show-login">Đăng nhập</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="hidden">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-content">
+          <span class="store-icon-small">🏪</span>
+          <span id="pharmacy-name">Nhà thuốc</span>
+        </div>
+        <div class="header-actions">
+          <button id="toggle-open-btn" class="btn-toggle active" title="Trạng thái mở cửa">
+            <span class="toggle-icon">🟢</span>
+            <span class="toggle-text">Đang mở</span>
+          </button>
+          <button id="logout-btn" class="btn-icon" title="Đăng xuất">🚪</button>
+        </div>
+      </header>
+
+      <!-- Stats -->
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-value" id="stat-pending">0</span>
+          <span class="stat-label">Chờ nhận</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-active">0</span>
+          <span class="stat-label">Đang giao</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="stat-today">0</span>
+          <span class="stat-label">Hôm nay</span>
+        </div>
+      </div>
+
+      <!-- Tab Content -->
+      <main class="tab-content">
+        <!-- Pending Orders Tab -->
+        <div id="tab-pending" class="tab-panel active">
+          <div class="section-header">
+            <h3>🆕 Đơn hàng mới (5km)</h3>
+            <button id="refresh-pending" class="btn-icon">🔄</button>
+          </div>
+          <div id="pending-orders-list" class="orders-list">
+            <p class="empty-text">Không có đơn hàng mới</p>
+          </div>
+        </div>
+
+        <!-- My Orders Tab -->
+        <div id="tab-active" class="tab-panel">
+          <div class="section-header">
+            <h3>📦 Đơn đang xử lý</h3>
+            <button id="refresh-active" class="btn-icon">🔄</button>
+          </div>
+          <div id="active-orders-list" class="orders-list">
+            <p class="empty-text">Không có đơn hàng</p>
+          </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="tab-history" class="tab-panel">
+          <div class="section-header">
+            <h3>📋 Lịch sử</h3>
+            <button id="refresh-history" class="btn-icon">🔄</button>
+          </div>
+          <div id="history-orders-list" class="orders-list">
+            <p class="empty-text">Chưa có lịch sử</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="pending">
+          <span class="nav-icon">🆕</span>
+          <span class="nav-label">Đơn mới</span>
+          <span class="nav-badge" id="badge-pending"></span>
+        </button>
+        <button class="nav-item" data-tab="active">
+          <span class="nav-icon">📦</span>
+          <span class="nav-label">Đang giao</span>
+          <span class="nav-badge" id="badge-active"></span>
+        </button>
+        <button class="nav-item" data-tab="history">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">Lịch sử</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div id="order-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Chi tiết đơn hàng</h3>
+        <button class="modal-close" id="close-modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Content loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Audio for notification -->
+  <audio id="notification-sound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleQsBcJ3q7JZwCgEzcKfs8ZpmAwlqpe78r3YIAW2l9P2+fgoAb6b2/8SBCwBwqPf/yYQMAHCo+P/MhwwAcKj4/82IDABwqPj/zYgMAHCn+P/NiAwAb6f4/82IDABvp/f/zYgMAG+n9//NhwwAb6f3/8yHDABvp/f/y4YLAG+m9//KhQsAb6b2/8iECwBvpfb/xoIKAG+l9f/EgAoAbqT0/8F9CQBuo/T/vnsIAG6j8/+7eQgAbqLy/7h2BwBtofL/tHMGAG2g8f+xcAUAbZ/w/61tBABsnu//qWoDAGyc7v+lZwIAa5vt/6FkAQBrmuv/nGEAAGqZ6v+XXgAAaZjp/5NbAABol+f/jlgAAGiV5v+JVQAAZpTk/4RSAABlkuL/f08AAGSQIABrAAAAYAAA" type="audio/wav">
+  </audio>
+
+  <script src="app.js"></script>
+</body>
+</html>

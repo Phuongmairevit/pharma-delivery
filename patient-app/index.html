@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#10b981">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Giao Thuốc Nhanh</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💊</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Loading -->
+    <div id="loading" class="screen">
+      <div class="loading-content">
+        <div class="pill-icon">💊</div>
+        <h1>Giao Thuốc Nhanh</h1>
+        <p>Đang tải...</p>
+      </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen hidden">
+      <div class="auth-container">
+        <div class="logo">
+          <span class="pill-icon">💊</span>
+          <h1>Giao Thuốc Nhanh</h1>
+          <p>Đặt thuốc - Giao tận nơi</p>
+        </div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="tel" id="login-phone" placeholder="0901234567" required>
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="login-password" placeholder="Nhập mật khẩu" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Đăng nhập</button>
+        </form>
+
+        <div class="auth-switch">
+          <p>Chưa có tài khoản? <a href="#" id="show-register">Đăng ký ngay</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="register-screen" class="screen hidden">
+      <div class="auth-container">
+        <div class="logo">
+          <span class="pill-icon">💊</span>
+          <h1>Đăng ký</h1>
+        </div>
+
+        <form id="register-form">
+          <div class="form-group">
+            <label>Họ tên</label>
+            <input type="text" id="register-name" placeholder="Nguyễn Văn A" required>
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="tel" id="register-phone" placeholder="0901234567" required>
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="register-password" placeholder="Tối thiểu 6 ký tự" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary">Đăng ký</button>
+        </form>
+
+        <div class="auth-switch">
+          <p>Đã có tài khoản? <a href="#" id="show-login">Đăng nhập</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="hidden">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-content">
+          <span class="pill-icon-small">💊</span>
+          <span id="user-greeting">Xin chào!</span>
+        </div>
+        <button id="logout-btn" class="btn-icon" title="Đăng xuất">🚪</button>
+      </header>
+
+      <!-- Tab Content -->
+      <main class="tab-content">
+        <!-- Home Tab -->
+        <div id="tab-home" class="tab-panel active">
+          <div class="home-hero">
+            <h2>Bạn cần thuốc gì?</h2>
+            <p>Nhà thuốc gần bạn sẽ giao tận nơi trong 30 phút</p>
+          </div>
+
+          <!-- AI Chat Section -->
+          <div class="ai-chat-section">
+            <div class="section-header">
+              <h3>🤖 Tư vấn thuốc với AI</h3>
+              <p>Hỏi triệu chứng, AI sẽ gợi ý thuốc phù hợp</p>
+            </div>
+            <div id="ai-chat-box" class="ai-chat-box">
+              <div id="ai-messages" class="ai-messages">
+                <div class="ai-message bot">
+                  <p>Xin chào! Tôi là trợ lý AI tư vấn thuốc. Bạn đang có triệu chứng gì? (VD: đau đầu, sổ mũi, ho...)</p>
+                </div>
+              </div>
+              <div class="ai-input-area">
+                <input type="text" id="ai-input" placeholder="Nhập triệu chứng của bạn...">
+                <button id="ai-send-btn" class="btn-send">📤</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Order Form -->
+          <div class="order-section">
+            <div class="section-header">
+              <h3>📝 Đặt mua thuốc</h3>
+            </div>
+            <form id="order-form">
+              <div class="form-group">
+                <label>Danh sách thuốc cần mua</label>
+                <textarea id="medicine-list" placeholder="VD: Panadol 500mg x 10 viên&#10;Vitamin C x 1 hộp" rows="4" required></textarea>
+              </div>
+              <div class="form-group">
+                <label>Ghi chú (không bắt buộc)</label>
+                <textarea id="order-note" placeholder="VD: Gọi trước khi giao, để ở bảo vệ..." rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Địa chỉ giao hàng</label>
+                <input type="text" id="delivery-address" placeholder="Đang lấy vị trí..." required>
+                <button type="button" id="get-location-btn" class="btn btn-secondary btn-small">📍 Lấy vị trí hiện tại</button>
+              </div>
+              <input type="hidden" id="delivery-lat">
+              <input type="hidden" id="delivery-lng">
+
+              <button type="submit" class="btn btn-primary btn-large">🛒 Đặt mua ngay</button>
+            </form>
+          </div>
+
+          <!-- Nearby Pharmacies -->
+          <div class="pharmacies-section">
+            <div class="section-header">
+              <h3>🏪 Nhà thuốc gần bạn (5km)</h3>
+              <button id="refresh-pharmacies" class="btn-icon">🔄</button>
+            </div>
+            <div id="pharmacies-list" class="pharmacies-list">
+              <p class="loading-text">Đang tìm nhà thuốc...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="tab-orders" class="tab-panel">
+          <div class="section-header">
+            <h3>📦 Đơn hàng của tôi</h3>
+            <button id="refresh-orders" class="btn-icon">🔄</button>
+          </div>
+          <div id="orders-list" class="orders-list">
+            <p class="empty-text">Chưa có đơn hàng nào</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Trang chủ</span>
+        </button>
+        <button class="nav-item" data-tab="orders">
+          <span class="nav-icon">📦</span>
+          <span class="nav-label">Đơn hàng</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
