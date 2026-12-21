@@ -3,8 +3,6 @@
 const API_URL = window.location.hostname === 'localhost'
   ? 'http://localhost:3001/api'
   : window.location.origin + '/api';
-const OLLAMA_URL = 'http://localhost:11434/api/generate'; // Ollama local AI (chỉ hoạt động trên máy local)
-const AI_MODEL = 'llama3.2'; // Có thể đổi sang model khác: mistral, phi3, etc.
 
 // ============ STATE ============
 let currentUser = null;
@@ -103,28 +101,12 @@ async function apiCall(endpoint, options = {}) {
 // ============ AI CHAT FUNCTIONS ============
 
 async function sendToAI(message) {
-  const systemPrompt = `Bạn là trợ lý tư vấn thuốc tại Việt Nam. Nhiệm vụ:
-1. Lắng nghe triệu chứng của người dùng
-2. Gợi ý các loại thuốc phổ biến, an toàn, không kê đơn phù hợp
-3. Luôn nhắc nhở: "Đây chỉ là gợi ý tham khảo, vui lòng hỏi ý kiến dược sĩ hoặc bác sĩ trước khi dùng"
-4. Nếu triệu chứng nghiêm trọng, khuyên đi khám bác sĩ ngay
-5. Trả lời ngắn gọn, dễ hiểu, bằng tiếng Việt
-6. KHÔNG tư vấn thuốc kê đơn, thuốc kiểm soát đặc biệt
-7. Có thể gợi ý: thuốc hạ sốt (Paracetamol), thuốc cảm cúm (Decolgen, Tiffy), vitamin, thuốc dạ dày (Gastropulgite), thuốc ho (Prospan), thuốc dị ứng (Loratadin), thuốc bôi ngoài da...`;
-
   try {
-    const response = await fetch(OLLAMA_URL, {
+    // Gọi backend API (sử dụng Groq AI)
+    const response = await fetch(`${API_URL}/ai/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        prompt: `${systemPrompt}\n\nNgười dùng hỏi: ${message}\n\nTrả lời:`,
-        stream: false,
-        options: {
-          temperature: 0.7,
-          num_predict: 500
-        }
-      })
+      body: JSON.stringify({ message })
     });
 
     if (!response.ok) {
@@ -135,13 +117,7 @@ async function sendToAI(message) {
     return data.response;
   } catch (error) {
     console.error('AI Error:', error);
-    // Fallback response khi không có Ollama
-    return `⚠️ Không thể kết nối AI local (Ollama).
-
-Để sử dụng tính năng tư vấn AI:
-1. Cài đặt Ollama: https://ollama.ai
-2. Chạy lệnh: ollama pull ${AI_MODEL}
-3. Khởi động Ollama
+    return `⚠️ Không thể kết nối AI. Vui lòng thử lại sau.
 
 Hiện tại bạn vẫn có thể đặt thuốc trực tiếp bên dưới!`;
   }

@@ -7,6 +7,7 @@ const { initDatabase, run, get, all, saveDatabase } = require('./database');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const GROQ_API_KEY = process.env.GROQ_API_KEY; // Set trong Render Environment Variables
 const JWT_SECRET = 'pharma-delivery-secret-key-2024';
 const MAX_DISTANCE_KM = 5; // Bán kính tìm kiếm 5km
 
@@ -21,6 +22,58 @@ app.use('/pharmacy', express.static(path.join(rootDir, 'pharmacy-app')));
 
 // Redirect root to patient app
 app.get('/', (req, res) => res.redirect('/patient'));
+
+// ============ AI CHAT API (Groq) ============
+
+app.post('/api/ai/chat', async (req, res) => {
+  const { message } = req.body;
+
+  if (!message) {
+    return res.status(400).json({ error: 'Thiếu tin nhắn' });
+  }
+
+  const systemPrompt = `Bạn là trợ lý tư vấn thuốc tại Việt Nam. Nhiệm vụ:
+1. Lắng nghe triệu chứng của người dùng
+2. Gợi ý các loại thuốc phổ biến, an toàn, không kê đơn phù hợp
+3. Luôn nhắc nhở: "Đây chỉ là gợi ý tham khảo, vui lòng hỏi ý kiến dược sĩ hoặc bác sĩ trước khi dùng"
+4. Nếu triệu chứng nghiêm trọng, khuyên đi khám bác sĩ ngay
+5. Trả lời ngắn gọn, dễ hiểu, bằng tiếng Việt
+6. KHÔNG tư vấn thuốc kê đơn, thuốc kiểm soát đặc biệt
+7. Có thể gợi ý: thuốc hạ sốt (Paracetamol), thuốc cảm cúm (Decolgen, Tiffy), vitamin, thuốc dạ dày (Gastropulgite), thuốc ho (Prospan), thuốc dị ứng (Loratadin), thuốc bôi ngoài da...`;
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: message }
+        ],
+        max_tokens: 500,
+        temperature: 0.7
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.text();
+      console.error('Groq API error:', errorData);
+      throw new Error('Lỗi kết nối AI');
+    }
+
+    const data = await response.json();
+    const aiResponse = data.choices[0]?.message?.content || 'Xin lỗi, tôi không thể trả lời lúc này.';
+
+    res.json({ response: aiResponse });
+  } catch (error) {
+    console.error('AI Chat error:', error);
+    res.status(500).json({ error: 'Không thể kết nối AI. Vui lòng thử lại.' });
+  }
+});
 
 // ============ HELPER FUNCTIONS ============
 
